@@ -1,0 +1,8 @@
+# VS 临时文件
+.vs/
+*.user
+*.suo
+
+# 编译输出
+bin/
+obj/

@@ -11,11 +11,35 @@ namespace WebApplication1.Controllers
         private UniversityContext db = new UniversityContext();
 
         // GET: Students
-        public ActionResult Index()
+        public ActionResult Index(string searchString, int? campusId)
         {
-            // Associate Campus, used to display campus.name in the list
-            var students = db.Students.Include(s => s.Campus).ToList();
-            return View(students);
+            var studentsQuery = db.Students
+                                  .Include(s => s.Campus)
+                                  .AsQueryable();
+
+            
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                studentsQuery = studentsQuery.Where(s => s.Name.Contains(searchString));
+            }
+
+            
+            if (campusId.HasValue && campusId.Value > 0)
+            {
+                studentsQuery = studentsQuery.Where(s => s.CampusId == campusId.Value);
+            }
+
+            
+            var viewModel = new StudentSearchViewModel
+            {
+                SearchString = searchString,
+                CampusId = campusId,
+                Students = studentsQuery.ToList(),
+                
+                Campuses = new SelectList(db.UniversityCampuses, "ID", "Name", campusId)
+            };
+
+            return View(viewModel);
         }
 
         // GET: Students/Details/5
@@ -24,8 +48,10 @@ namespace WebApplication1.Controllers
             if (id == null)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
 
-            var student = db.Students.Include(s => s.Campus)
-                                     .FirstOrDefault(s => s.ID == id);
+            var student = db.Students
+                            .Include(s => s.Campus)
+                            .FirstOrDefault(s => s.ID == id);
+
             if (student == null)
                 return HttpNotFound();
 
@@ -35,7 +61,7 @@ namespace WebApplication1.Controllers
         // GET: Students/Create
         public ActionResult Create()
         {
-            // Select Campus from the drop-down box
+            
             ViewBag.CampusId = new SelectList(db.UniversityCampuses, "ID", "Name");
             return View();
         }
@@ -92,8 +118,10 @@ namespace WebApplication1.Controllers
             if (id == null)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
 
-            var student = db.Students.Include(s => s.Campus)
-                                     .FirstOrDefault(s => s.ID == id);
+            var student = db.Students
+                            .Include(s => s.Campus)
+                            .FirstOrDefault(s => s.ID == id);
+
             if (student == null)
                 return HttpNotFound();
 

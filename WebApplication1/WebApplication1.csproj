@@ -135,6 +135,7 @@
     </Compile>
     <Compile Include="Models\HomeIndexViewModel.cs" />
     <Compile Include="Models\Student.cs" />
+    <Compile Include="Models\StudentSearchViewModel.cs" />
     <Compile Include="Models\UniversityCampus.cs" />
     <Compile Include="Models\UniversityContext.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,4 +1,4 @@
-@model IEnumerable<WebApplication1.Models.Student>
+@model WebApplication1.Models.StudentSearchViewModel
 
 @{
     ViewBag.Title = "Students";
@@ -10,19 +10,32 @@
     @Html.ActionLink("Create New Student", "Create")
 </p>
 
+@using (Html.BeginForm("Index", "Students", FormMethod.Get))
+{
+<p>
+    Name:
+    @Html.TextBoxFor(m => m.SearchString)
+
+    Campus:
+    @Html.DropDownListFor(m => m.CampusId, Model.Campuses, "All")
+
+    <input type="submit" value="Search" />
+</p>
+}
+
 <table class="table">
     <tr>
-        <th>@Html.DisplayNameFor(m => m.First().Name)</th>
-        <th>@Html.DisplayNameFor(m => m.First().Address)</th>
+        <th>Name</th>
+        <th>Address</th>
         <th>Campus</th>
         <th></th>
     </tr>
 
-    @foreach (var item in Model)
-{
+    @foreach (var item in Model.Students)
+    {
     <tr>
-        <td>@Html.DisplayFor(m => item.Name)</td>
-        <td>@Html.DisplayFor(m => item.Address)</td>
+        <td>@item.Name</td>
+        <td>@item.Address</td>
         <td>@(item.Campus != null ? item.Campus.Name : "")</td>
         <td>
             @Html.ActionLink("Details", "Details", new { id = item.ID }) |
@@ -30,5 +43,5 @@
             @Html.ActionLink("Delete", "Delete", new { id = item.ID })
         </td>
     </tr>
-}
+    }
 </table>
