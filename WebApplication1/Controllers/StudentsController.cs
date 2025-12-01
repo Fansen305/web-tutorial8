@@ -3,6 +3,8 @@ using System.Linq;
 using System.Net;
 using System.Web.Mvc;
 using WebApplication1.Models;
+using PagedList;
+using System;
 
 namespace WebApplication1.Controllers
 {
@@ -11,35 +13,73 @@ namespace WebApplication1.Controllers
         private UniversityContext db = new UniversityContext();
 
         // GET: Students
-        public ActionResult Index(string searchString, int? campusId)
+        public ActionResult Index(StudentSearchViewModel searchModel)
         {
+            // Initialize search model if null
+            if (searchModel == null)
+                searchModel = new StudentSearchViewModel();
+
             var studentsQuery = db.Students
                                   .Include(s => s.Campus)
                                   .AsQueryable();
 
-            
-            if (!string.IsNullOrEmpty(searchString))
+            // Apply search filter
+            if (!string.IsNullOrEmpty(searchModel.SearchString))
             {
-                studentsQuery = studentsQuery.Where(s => s.Name.Contains(searchString));
+                studentsQuery = studentsQuery.Where(s => s.Name.Contains(searchModel.SearchString));
             }
 
-            
-            if (campusId.HasValue && campusId.Value > 0)
+            // Apply campus filter
+            if (searchModel.CampusId.HasValue && searchModel.CampusId.Value > 0)
             {
-                studentsQuery = studentsQuery.Where(s => s.CampusId == campusId.Value);
+                studentsQuery = studentsQuery.Where(s => s.CampusId == searchModel.CampusId.Value);
             }
 
-            
-            var viewModel = new StudentSearchViewModel
-            {
-                SearchString = searchString,
-                CampusId = campusId,
-                Students = studentsQuery.ToList(),
-                
-                Campuses = new SelectList(db.UniversityCampuses, "ID", "Name", campusId)
-            };
+            // Apply sorting
+            studentsQuery = ApplySorting(studentsQuery, searchModel.SortBy, searchModel.SortOrder);
 
-            return View(viewModel);
+            // Apply paging
+            int pageNumber = searchModel.Page ?? 1;
+            searchModel.Students = studentsQuery.ToPagedList(pageNumber, searchModel.PageSize);
+
+            // Populate campuses dropdown
+            searchModel.Campuses = new SelectList(db.UniversityCampuses, "ID", "Name", searchModel.CampusId);
+
+            return View(searchModel);
+        }
+
+        private IQueryable<Student> ApplySorting(IQueryable<Student> query, string sortBy, string sortOrder)
+        {
+            // Default sorting
+            if (string.IsNullOrEmpty(sortBy))
+            {
+                sortBy = "Name";
+                sortOrder = "asc";
+            }
+
+            switch (sortBy.ToLower())
+            {
+                case "name":
+                    query = sortOrder == "desc"
+                        ? query.OrderByDescending(s => s.Name)
+                        : query.OrderBy(s => s.Name);
+                    break;
+                case "address":
+                    query = sortOrder == "desc"
+                        ? query.OrderByDescending(s => s.Address)
+                        : query.OrderBy(s => s.Address);
+                    break;
+                case "campus":
+                    query = sortOrder == "desc"
+                        ? query.OrderByDescending(s => s.Campus.Name)
+                        : query.OrderBy(s => s.Campus.Name);
+                    break;
+                default:
+                    query = query.OrderBy(s => s.Name);
+                    break;
+            }
+
+            return query;
         }
 
         // GET: Students/Details/5
@@ -61,7 +101,6 @@ namespace WebApplication1.Controllers
         // GET: Students/Create
         public ActionResult Create()
         {
-            
             ViewBag.CampusId = new SelectList(db.UniversityCampuses, "ID", "Name");
             return View();
         }

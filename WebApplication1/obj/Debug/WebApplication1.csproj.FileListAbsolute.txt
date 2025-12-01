@@ -88,3 +88,9 @@ C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\EntityFramework.
 C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\EntityFramework.SqlServer.dll
 C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\EntityFramework.xml
 C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\EntityFramework.SqlServer.xml
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\PagedList.dll
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\PagedList.Mvc.dll
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\PagedList.xml
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\bin\PagedList.Mvc.xml
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\obj\Debug\WebApplication1.Migrations.InitialCreate.resources
+C:\Users\21650\source\repos\WebApplication1\WebApplication1\obj\Debug\WebApplication1.csproj.GenerateResource.cache
